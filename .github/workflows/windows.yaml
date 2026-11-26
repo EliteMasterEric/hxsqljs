@@ -1,0 +1,28 @@
+name: windows
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  run-tests:
+    uses: vegardit/haxe-reusable-workflows/.github/workflows/test-with-haxe.yml@v1
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - windows-latest
+        haxe:
+          - 4.3.7
+    with:
+      runner-os: ${{ matrix.os }}
+      haxe-version: ${{ matrix.haxe }}
+      # The node test step compiles with `-lib hxnodejs` but doesn't install it.
+      haxe-libs: |
+        utest
+        hxnodejs
+      test-node: tests/common.hxml --class-path tests
+
+      # Test the checked-out commit, not a fresh clone of the library.
+      before-tests: |
+        haxelib dev hxsqljs .

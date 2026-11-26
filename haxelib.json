@@ -1,0 +1,15 @@
+{
+    "version": "0.1.0",
+    "contributors": [
+        "haxeui",
+        "ianharrigan"
+    ],
+    "license": "MIT",
+    "tags": ["database"],
+    "releasenote": "Development release.",
+    "dependencies": {},
+    "classPath": "src",
+    "name": "hxsqljs",
+    "description": "Haxe bindings for sql.js (SQLite compiled to WebAssembly), for web (HTML5) targets.",
+    "url": "https://github.com/EliteMasterEric/hxsqljs"
+}

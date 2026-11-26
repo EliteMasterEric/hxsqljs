@@ -1,0 +1,4 @@
+common.hxml
+
+--js build/js/TestAll.js
+--cmd node build/js/TestAll.js
