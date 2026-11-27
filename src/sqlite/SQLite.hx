@@ -24,6 +24,34 @@ class SQLite
   private static var module:Null<RawSqlJsModule> = null;
 
   /**
+   * The version of the SQLite library compiled into sql.js, such as `"3.54.1"`. `init()` must have resolved first.
+   */
+  public static var version(get, never):String;
+
+  /**
+   * The SQLite library version as one number: `major * 1000000 + minor * 1000 + patch`, such as `3054001`.
+   * `init()` must have resolved first.
+   */
+  public static var versionNumber(get, never):Int;
+
+  /**
+   * Set with `module`, since sql.js doesn't export `sqlite3_libversion`.
+   */
+  private static var loadedVersion:Null<String> = null;
+
+  static function get_version():String
+  {
+    checkLoaded();
+    return loadedVersion;
+  }
+
+  static function get_versionNumber():Int
+  {
+    var parts:Array<Int> = [for (part in version.split(".")) Std.parseInt(part)];
+    return parts[0] * 1000000 + parts[1] * 1000 + parts[2];
+  }
+
+  /**
    * Loads SQLite (compiles its WebAssembly). The promise must resolve before `open()` or `openFromBytes()` is called.
    * Calling it again is cheap: the module is only loaded once.
    * @return A promise that resolves once SQLite is ready, or rejects if the WebAssembly fails to load.
@@ -32,6 +60,17 @@ class SQLite
   {
     // `false` uses SQLite's built-in math and string functions rather than sql.js's deprecated replacements.
     return RawSqlJs.initSqlJs({useOldExtensionFunctions: false}).then(function(loaded:RawSqlJsModule):Void {
+      var db:RawSqlJsDatabase = RawSqlJs.newDatabase(loaded, null);
+      try
+      {
+        loadedVersion = cast db.exec("SELECT sqlite_version()")[0].values[0][0];
+      }
+      catch (e:Exception)
+      {
+        db.close();
+        throw SQLiteException.fromJs(e);
+      }
+      db.close();
       module = loaded;
     });
   }
@@ -60,12 +99,17 @@ class SQLite
     return openRaw(new Uint8Array(bytes.getData(), 0, bytes.length), options?.readOnly ?? false);
   }
 
-  private static function openRaw(data:Null<Uint8Array>, readOnly:Bool):SQLiteDatabase
+  private static function checkLoaded():Void
   {
     if (module == null)
     {
-      throw new SQLiteException("SQLite is not loaded: call SQLite.init() and wait for it to resolve before opening a database", SQLiteResultCode.MISUSE);
+      throw new SQLiteException("SQLite is not loaded: call SQLite.init() and wait for it to resolve first", SQLiteResultCode.MISUSE);
     }
+  }
+
+  private static function openRaw(data:Null<Uint8Array>, readOnly:Bool):SQLiteDatabase
+  {
+    checkLoaded();
 
     var db:Null<RawSqlJsDatabase> = null;
     try

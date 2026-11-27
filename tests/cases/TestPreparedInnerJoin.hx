@@ -16,7 +16,7 @@ class TestPreparedInnerJoin extends Test
   function testBasicInnerJoinWhere()
   {
     var db = DBCreator.open();
-    var stmt = db.prepare("SELECT * FROM Person
+    var stmt = db.prepare("SELECT Person.*, Icon.path FROM Person
             INNER JOIN Icon ON Person.iconId = Icon.iconId
         WHERE personId = ?");
     stmt.bindInt(1, 1);
@@ -36,7 +36,7 @@ class TestPreparedInnerJoin extends Test
   function testBasicInnerJoinWhereOr()
   {
     var db = DBCreator.open();
-    var stmt = db.prepare("SELECT * FROM Person
+    var stmt = db.prepare("SELECT Person.*, Icon.path FROM Person
             INNER JOIN Icon ON Person.iconId = Icon.iconId
         WHERE personId = ? OR personId = ?");
     stmt.bindInt(1, 1);
@@ -63,7 +63,7 @@ class TestPreparedInnerJoin extends Test
   function testBasicInnerJoinWhereAnd()
   {
     var db = DBCreator.open();
-    var stmt = db.prepare("SELECT * FROM Person
+    var stmt = db.prepare("SELECT Person.*, Icon.path FROM Person
             INNER JOIN Icon ON Person.iconId = Icon.iconId
         WHERE personId = ? AND firstName = ?");
     stmt.bindInt(1, 1);
